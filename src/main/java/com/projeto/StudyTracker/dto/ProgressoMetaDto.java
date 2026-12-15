@@ -2,6 +2,7 @@ package com.projeto.StudyTracker.dto;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 
 public record ProgressoMetaDto(
     @NotNull(message = "É necessáriuo o titulo de uma matéria")
@@ -10,13 +11,13 @@ public record ProgressoMetaDto(
     @Positive(message = "O valor não pode ser negativo")
     Long metaMinutos,
     @NotNull(message = "É necessário mostrar quantos minutos ja foram estudados")
-    @Positive(message = "O valor não pode ser negativo")
+    @PositiveOrZero(message = "O valor não pode ser negativo")
     Long estudadoMinutos,
     @NotNull(message = "É necessário mostrar quantos minutos falta para bater a meta")
-    @Positive(message = "O valor não pode ser negativo")
+    @PositiveOrZero(message = "O valor não pode ser negativo")
     Long faltamMinutos,
     @NotNull(message = "é necessário mostrar quantos porcentos de concluido nós temos")
-    @Positive(message = "O valor não pode ser negativo")
+    @PositiveOrZero(message = "O valor não pode ser negativo")
     Double percentual,
     @NotNull(message = "É necessário mostrar um valor booleano para saber se concluiu ou não")
     Boolean atingida
