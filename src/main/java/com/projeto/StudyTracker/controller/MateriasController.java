@@ -4,6 +4,7 @@ import com.projeto.StudyTracker.dto.MateriaRequestDto;
 import com.projeto.StudyTracker.dto.MateriaResponseDto;
 import com.projeto.StudyTracker.dto.SessaoEstudoResponseDto;
 import com.projeto.StudyTracker.service.MateriaService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -23,7 +24,7 @@ public class MateriasController {
     }
 
     @PostMapping
-    public ResponseEntity<MateriaResponseDto> salvaressao(@RequestBody MateriaRequestDto dto) {
+    public ResponseEntity<MateriaResponseDto> salvaressao(@Valid @RequestBody MateriaRequestDto dto) {
         MateriaResponseDto materia = materiaService.salvar(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(materia);
     }
@@ -51,7 +52,7 @@ public class MateriasController {
 
     @PutMapping("/{id}")
     public ResponseEntity<MateriaResponseDto> atualizar(@PathVariable Long id,
-                                                        @RequestBody MateriaRequestDto dto) {
+                                                        @Valid @RequestBody MateriaRequestDto dto) {
         MateriaResponseDto materiaAtualizada = materiaService.atualizar(dto, id);
         if (materiaAtualizada == null) {
             return ResponseEntity.notFound().build();

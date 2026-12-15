@@ -4,6 +4,7 @@ import com.projeto.StudyTracker.dto.AnotacaoRequestDto;
 import com.projeto.StudyTracker.dto.SessaoEstudoRequestDto;
 import com.projeto.StudyTracker.dto.SessaoEstudoResponseDto;
 import com.projeto.StudyTracker.service.SessaoEstudoService;
+import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,7 +26,7 @@ public class SessaoEstudoController {
     }
 
     @PostMapping("/iniciar")
-    public ResponseEntity<?> iniciar(@RequestBody SessaoEstudoRequestDto dto) {
+    public ResponseEntity<?> iniciar(@Valid @RequestBody SessaoEstudoRequestDto dto) {
         if (sessaoEstudoService.verificaSessaoAberta()) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
@@ -48,7 +49,7 @@ public class SessaoEstudoController {
 
     @PatchMapping("/{id}/anotacao")
     public ResponseEntity<SessaoEstudoResponseDto> patchAnotacao(@PathVariable Long id,
-                                                                 @RequestBody AnotacaoRequestDto anotacaoRequestDto) {
+                                                                 @Valid @RequestBody AnotacaoRequestDto anotacaoRequestDto) {
         SessaoEstudoResponseDto sessao = sessaoEstudoService.patchAnotacao(id, anotacaoRequestDto);
         if (sessao == null) {
             return ResponseEntity.notFound().build();

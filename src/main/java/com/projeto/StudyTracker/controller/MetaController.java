@@ -4,6 +4,7 @@ import com.projeto.StudyTracker.dto.MetaRequestDto;
 import com.projeto.StudyTracker.dto.MetaResponseDto;
 import com.projeto.StudyTracker.dto.ProgressoMetaDto;
 import com.projeto.StudyTracker.service.MetaService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -44,14 +45,14 @@ public class MetaController {
     }
 
     @PostMapping
-    public ResponseEntity<MetaResponseDto> criarMeta(@RequestBody MetaRequestDto dto) {
+    public ResponseEntity<MetaResponseDto> criarMeta(@Valid @RequestBody MetaRequestDto dto) {
         MetaResponseDto meta = metaService.salvar(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(meta);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<MetaResponseDto> atualizarMeta(@PathVariable Long id,
-                                                         @RequestBody MetaRequestDto dto) {
+                                                         @Valid @RequestBody MetaRequestDto dto) {
         MetaResponseDto metaAtualizada = metaService.atualizar(dto, id);
         if (metaAtualizada == null) {
             return ResponseEntity.notFound().build();
