@@ -1,0 +1,30 @@
+package com.projeto.StudyTracker.exception;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+@RestControllerAdvice
+public class GlobalExcepionHandler {
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Map<String, List<String>>>> tratarErrosDeValidacao(
+            MethodArgumentNotValidException exception) {
+        Map<String, List<String>> erros = new LinkedHashMap<>();
+
+        exception.getBindingResult().getFieldErrors().forEach(erro -> {
+            String mensagem = erro.getDefaultMessage() != null
+                    ? erro.getDefaultMessage()
+                    : "Valor inválido";
+            erros.computeIfAbsent(erro.getField(), campo -> new ArrayList<>()).add(mensagem);
+        });
+
+        return ResponseEntity.badRequest().body(Map.of("erros", erros));
+    }
+}
