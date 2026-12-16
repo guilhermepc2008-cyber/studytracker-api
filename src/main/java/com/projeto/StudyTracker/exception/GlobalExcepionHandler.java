@@ -13,6 +13,13 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExcepionHandler {
 
+    @ExceptionHandler(MetaJaExistenteException.class)
+    public ResponseEntity<Map<String, String>> tratarMetaJaExistente(
+            MetaJaExistenteException exception) {
+        return ResponseEntity.status(409)
+                .body(Map.of("erro", exception.getMessage()));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Map<String, List<String>>>> tratarErrosDeValidacao(
             MethodArgumentNotValidException exception) {
