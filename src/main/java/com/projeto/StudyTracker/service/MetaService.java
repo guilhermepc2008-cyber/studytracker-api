@@ -6,6 +6,7 @@ import com.projeto.StudyTracker.dto.ProgressoMetaDto;
 import com.projeto.StudyTracker.entity.Meta;
 import com.projeto.StudyTracker.entity.Materia;
 import com.projeto.StudyTracker.exception.RecursoNaoEncontradoException;
+import com.projeto.StudyTracker.exception.MetaJaExistenteException;
 import com.projeto.StudyTracker.repository.MateriaRepository;
 import com.projeto.StudyTracker.repository.MetaRepository;
 import com.projeto.StudyTracker.repository.SessaoEstudoRepository;
@@ -52,6 +53,9 @@ public class MetaService {
 
     public MetaResponseDto salvar(MetaRequestDto dto) {
         Meta meta = converterParaEntidade(dto);
+        if (existePorMateriaId(dto.materiaId())) {
+            throw new MetaJaExistenteException("A matéria com ID: " + dto.materiaId() + " já possui uma meta");
+        }
         metaRepository.save(meta);
         return converterParaDto(meta);
     }
@@ -77,6 +81,10 @@ public class MetaService {
 
     public boolean existePorId(Long id) {
         return metaRepository.existsById(id);
+    }
+
+    public boolean existePorMateriaId(Long materiaId) {
+        return metaRepository.existsByMateriaId(materiaId);
     }
 
     public MetaResponseDto buscarPorId(Long id) {

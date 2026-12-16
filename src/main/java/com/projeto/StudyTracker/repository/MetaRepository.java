@@ -10,4 +10,6 @@ import java.util.Optional;
 public interface MetaRepository extends JpaRepository<Meta, Long> {
 
     Optional<Meta> findByMateriaId(Long materiaId);
+
+    boolean existsByMateriaId(Long materiaId);
 }
