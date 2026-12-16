@@ -5,11 +5,11 @@ import com.projeto.StudyTracker.dto.MateriaResponseDto;
 import com.projeto.StudyTracker.dto.SessaoEstudoResponseDto;
 import com.projeto.StudyTracker.entity.Materia;
 import com.projeto.StudyTracker.entity.SessaoEstudo;
+import com.projeto.StudyTracker.exception.RecursoNaoEncontradoException;
 import com.projeto.StudyTracker.repository.MateriaRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -28,11 +28,15 @@ public class MateriaService {
     }
 
     public MateriaResponseDto findById(Long id) {
-        Optional<Materia> materia = materiaRepository.findById(id);
-        return materia.map(this::converterParaDto).orElse(null);
+        return materiaRepository.findById(id)
+                .map(this::converterParaDto)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Matéria não encontrada com ID: " + id));
     }
 
     public List<SessaoEstudoResponseDto> listarSessoesPorMateria(Long materiaId) {
+        if (!materiaRepository.existsById(materiaId)) {
+            throw new RecursoNaoEncontradoException("Matéria não encontrada com ID: " + materiaId);
+        }
         return materiaRepository.Sessaomateria(materiaId).stream()
                 .map(this::converterParaDtoSessao)
                 .collect(Collectors.toList());
@@ -51,7 +55,7 @@ public class MateriaService {
                     materiaRepository.save(t);
                     return converterParaDto(t);
                 }
-        ).orElse(null);
+        ).orElseThrow(() -> new RecursoNaoEncontradoException("Matéria não encontrada com ID: " + id));
     }
 
     public Materia converterParaEntidade(MateriaRequestDto dto) {
@@ -64,7 +68,7 @@ public class MateriaService {
 
     public void deletar(Long id) {
         if (!materiaRepository.existsById(id)) {
-            return;
+            throw new RecursoNaoEncontradoException("Matéria não encontrada com ID: " + id);
         }
         materiaRepository.deleteById(id);
     }
