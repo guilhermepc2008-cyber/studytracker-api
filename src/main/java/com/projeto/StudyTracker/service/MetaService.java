@@ -5,6 +5,7 @@ import com.projeto.StudyTracker.dto.MetaResponseDto;
 import com.projeto.StudyTracker.dto.ProgressoMetaDto;
 import com.projeto.StudyTracker.entity.Meta;
 import com.projeto.StudyTracker.entity.Materia;
+import com.projeto.StudyTracker.exception.RecursoNaoEncontradoException;
 import com.projeto.StudyTracker.repository.MateriaRepository;
 import com.projeto.StudyTracker.repository.MetaRepository;
 import com.projeto.StudyTracker.repository.SessaoEstudoRepository;
@@ -32,7 +33,7 @@ public class MetaService {
 
     public Meta converterParaEntidade(MetaRequestDto dto) {
         Materia materia = materiaRepository.findById(dto.materiaId())
-                .orElseThrow(() -> new IllegalArgumentException("Matéria não encontrada com id: " + dto.materiaId()));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Matéria não encontrada com ID: " + dto.materiaId()));
 
         Meta meta = new Meta();
         meta.setQtdminuto(dto.minutosPorSemana());
@@ -57,7 +58,7 @@ public class MetaService {
 
     public void deletar(Long id) {
         if (!existePorId(id)) {
-            return;
+            throw new RecursoNaoEncontradoException("Meta não encontrada com ID: " + id);
         }
         metaRepository.deleteById(id);
     }
@@ -67,11 +68,11 @@ public class MetaService {
         return metaExistente.map(m -> {
             m.setQtdminuto(dto.minutosPorSemana());
             Materia materia = materiaRepository.findById(dto.materiaId())
-                    .orElseThrow(() -> new IllegalArgumentException("Matéria não encontrada com id: " + dto.materiaId()));
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Matéria não encontrada com ID: " + dto.materiaId()));
             m.setMateria(materia);
             metaRepository.save(m);
             return converterParaDto(m);
-        }).orElse(null);
+        }).orElseThrow(() -> new RecursoNaoEncontradoException("Meta não encontrada com ID: " + id));
     }
 
     public boolean existePorId(Long id) {
@@ -80,7 +81,7 @@ public class MetaService {
 
     public MetaResponseDto buscarPorId(Long id) {
         Optional<Meta> meta = metaRepository.findById(id);
-        return meta.map(this::converterParaDto).orElse(null);
+        return meta.map(this::converterParaDto).orElseThrow(() -> new RecursoNaoEncontradoException("Meta não encontrada com id: " + id));
     }
 
     public List<MetaResponseDto> buscarTodos() {
@@ -97,7 +98,8 @@ public class MetaService {
 
         Long minutostotais = sessaoEstudoRepository.somarMinutos(materiaId, inicio, fim);
 
-        Meta meta = metaRepository.findByMateriaId(materiaId).get();
+        Meta meta = metaRepository.findByMateriaId(materiaId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Meta não encontrada para a matéria com ID: " + materiaId));
 
 
         Long metaMinutos = meta.getQtdminuto();

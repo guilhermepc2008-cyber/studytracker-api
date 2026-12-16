@@ -13,6 +13,7 @@ import org.springframework.stereotype.Repository;
 
 public interface SessaoEstudoRepository extends JpaRepository<SessaoEstudo, Long> {
 
+    @Query("SELECT s FROM SessaoEstudo s WHERE s.fim IS NULL")
     Optional<SessaoEstudo> buscarPorFimNulo();
 
     @Query("SELECT s FROM SessaoEstudo s WHERE s.inicio BETWEEN ?1 AND ?2 ORDER BY s.inicio ASC")

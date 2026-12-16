@@ -5,6 +5,7 @@ import com.projeto.StudyTracker.dto.SessaoEstudoRequestDto;
 import com.projeto.StudyTracker.dto.SessaoEstudoResponseDto;
 import com.projeto.StudyTracker.entity.Materia;
 import com.projeto.StudyTracker.entity.SessaoEstudo;
+import com.projeto.StudyTracker.exception.RecursoNaoEncontradoException;
 import com.projeto.StudyTracker.repository.MateriaRepository;
 import com.projeto.StudyTracker.repository.SessaoEstudoRepository;
 import org.springframework.stereotype.Service;
@@ -35,7 +36,7 @@ public class SessaoEstudoService {
 
     public SessaoEstudoResponseDto buscarPorId(Long id) {
         Optional<SessaoEstudo> sessaoEstudo = sessaoEstudoRepository.findById(id);
-        return sessaoEstudo.map(this::converterParaDto).orElse(null);
+        return sessaoEstudo.map(this::converterParaDto).orElseThrow(() ->  new RecursoNaoEncontradoException("Sessão não encontrada com ID: " + id));
     }
 
     public SessaoEstudoResponseDto patchAnotacao(Long id, AnotacaoRequestDto anotacaoRequestDto) {
@@ -43,7 +44,7 @@ public class SessaoEstudoService {
             t.setAnotacao(anotacaoRequestDto.anotacao());
             sessaoEstudoRepository.save(t);
             return converterParaDto(t);
-        }).orElse(null);
+        }).orElseThrow(()-> new RecursoNaoEncontradoException("Sessão não encontrada com ID: " + id));
     }
 
     public SessaoEstudoResponseDto iniciar(SessaoEstudoRequestDto dto) {
@@ -68,6 +69,9 @@ public class SessaoEstudoService {
     }
 
     public List<SessaoEstudoResponseDto> verificaSessaoIntervaloMateria(LocalDateTime inicio, LocalDateTime fim, Long materiaId) {
+        if (!materiaRepository.existsById(materiaId)) {
+            throw new RecursoNaoEncontradoException("Matéria não encontrada com ID: " + materiaId);
+        }
         return sessaoEstudoRepository.buscarPorMateriaEIntervalo(materiaId, inicio, fim)
                 .stream()
                 .map(this::converterParaDto)
@@ -80,12 +84,12 @@ public class SessaoEstudoService {
             sessao.get().setQuantidadeDeMinutos((int) Duration.between(sessao.get().getInicio(), LocalDateTime.now()).toMinutes());
             return converterParaDto(sessao.get());
         }
-        return null;
+        throw new RecursoNaoEncontradoException("Nenhuma sessão aberta");
     }
 
     public SessaoEstudo converterParaEntidade(SessaoEstudoRequestDto dto) {
         Materia materia = materiaRepository.findById(dto.materiaId())
-                .orElse(null);
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Matéria não encontrada com ID: " + dto.materiaId()));
 
         SessaoEstudo sessao = new SessaoEstudo(materia, dto.anotacao());
         return sessao;
@@ -93,7 +97,7 @@ public class SessaoEstudoService {
 
     public void deletar(Long id) {
         if (!sessaoEstudoRepository.existsById(id)) {
-            return;
+            throw new RecursoNaoEncontradoException("Sessão não encontrada com ID: " + id);
         }
         sessaoEstudoRepository.deleteById(id);
     }
@@ -104,7 +108,7 @@ public class SessaoEstudoService {
                     sessaoEstudoRepository.save(s);
                     return converterParaDto(s);
                 }
-        ).orElse(null);
+        ).orElseThrow(() -> new RecursoNaoEncontradoException("Sessão não encontrada com ID: " + id));
     }
 
     private SessaoEstudoResponseDto converterParaDto(SessaoEstudo sessao) {
