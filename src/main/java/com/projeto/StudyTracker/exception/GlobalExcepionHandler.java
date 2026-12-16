@@ -27,4 +27,11 @@ public class GlobalExcepionHandler {
 
         return ResponseEntity.badRequest().body(Map.of("erros", erros));
     }
+
+    @ExceptionHandler(RecursoNaoEncontradoException.class)
+    public ResponseEntity<Map<String, String>> tratarRecursoNaoEncontrado(
+            RecursoNaoEncontradoException exception) {
+        return ResponseEntity.status(404)
+                .body(Map.of("erro", exception.getMessage()));
+    }
 }
