@@ -32,9 +32,6 @@ public class MetaController {
     @GetMapping("/{id}")
     public ResponseEntity<MetaResponseDto> buscarPorId(@PathVariable Long id) {
         MetaResponseDto meta = metaService.buscarPorId(id);
-        if (meta == null) {
-            return ResponseEntity.notFound().build();
-        }
         return ResponseEntity.ok(meta);
     }
 
@@ -54,9 +51,6 @@ public class MetaController {
     public ResponseEntity<MetaResponseDto> atualizarMeta(@PathVariable Long id,
                                                          @Valid @RequestBody MetaRequestDto dto) {
         MetaResponseDto metaAtualizada = metaService.atualizar(dto, id);
-        if (metaAtualizada == null) {
-            return ResponseEntity.notFound().build();
-        }
         return ResponseEntity.ok(metaAtualizada);
     }
 

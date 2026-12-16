@@ -73,8 +73,6 @@ public class MateriaService {
         materiaRepository.deleteById(id);
     }
 
-
-
     private MateriaResponseDto converterParaDto(Materia materia) {
         return new MateriaResponseDto(materia.getId(), materia.getTitulo(), materia.getDescricao());
     }

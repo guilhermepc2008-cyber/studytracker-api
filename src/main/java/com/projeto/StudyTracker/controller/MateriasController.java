@@ -38,9 +38,6 @@ public class MateriasController {
     @GetMapping("/{id}")
     public ResponseEntity<MateriaResponseDto> buscarPorId(@PathVariable Long id) {
         MateriaResponseDto materia = materiaService.findById(id);
-        if (materia == null) {
-            return ResponseEntity.notFound().build();
-        }
         return ResponseEntity.ok(materia);
     }
 
@@ -54,9 +51,6 @@ public class MateriasController {
     public ResponseEntity<MateriaResponseDto> atualizar(@PathVariable Long id,
                                                         @Valid @RequestBody MateriaRequestDto dto) {
         MateriaResponseDto materiaAtualizada = materiaService.atualizar(dto, id);
-        if (materiaAtualizada == null) {
-            return ResponseEntity.notFound().build();
-        }
         return ResponseEntity.ok(materiaAtualizada);
     }
 

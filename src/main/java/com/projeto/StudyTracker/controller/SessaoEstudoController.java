@@ -41,9 +41,6 @@ public class SessaoEstudoController {
     @GetMapping("/ativa")
     public ResponseEntity<SessaoEstudoResponseDto> buscarSessaoAtiva() {
         SessaoEstudoResponseDto sessao = sessaoEstudoService.buscarSessaoAberta();
-        if (sessao == null) {
-            return ResponseEntity.notFound().build();
-        }
         return ResponseEntity.ok(sessao);
     }
 
@@ -51,18 +48,12 @@ public class SessaoEstudoController {
     public ResponseEntity<SessaoEstudoResponseDto> patchAnotacao(@PathVariable Long id,
                                                                  @Valid @RequestBody AnotacaoRequestDto anotacaoRequestDto) {
         SessaoEstudoResponseDto sessao = sessaoEstudoService.patchAnotacao(id, anotacaoRequestDto);
-        if (sessao == null) {
-            return ResponseEntity.notFound().build();
-        }
         return ResponseEntity.ok(sessao);
     }
 
     @PatchMapping("/{id}/finalizar")
     public ResponseEntity<SessaoEstudoResponseDto> patchFinalizar(@PathVariable Long id) {
         SessaoEstudoResponseDto sessao = sessaoEstudoService.patchFinalizar(id);
-        if (sessao == null) {
-            return ResponseEntity.notFound().build();
-        }
         return ResponseEntity.ok(sessao);
     }
 
