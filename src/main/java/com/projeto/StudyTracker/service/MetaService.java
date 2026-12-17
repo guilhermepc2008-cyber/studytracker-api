@@ -104,16 +104,16 @@ public class MetaService {
                 .toList();
     }
 
-    public ProgressoMetaDto analisarProgresso(Long materiaId) {
+    public ProgressoMetaDto analisarProgresso(Long id) {
         LocalDate hoje = LocalDate.now();
         LocalDate segunda = hoje.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         LocalDateTime inicio = segunda.atStartOfDay();
         LocalDateTime fim = segunda.plusWeeks(1).atStartOfDay();
 
-        Long minutostotais = sessaoEstudoRepository.somarMinutos(materiaId, inicio, fim);
+        Long minutostotais = sessaoEstudoRepository.somarMinutos(id, inicio, fim);
 
-        Meta meta = metaRepository.findByMateriaId(materiaId)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Meta não encontrada para a matéria com ID: " + materiaId));
+        Meta meta = metaRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Meta não encontrada, ID: " + id));
 
 
         Long metaMinutos = meta.getQtdminuto();
