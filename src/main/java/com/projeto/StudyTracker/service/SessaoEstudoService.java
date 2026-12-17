@@ -6,6 +6,7 @@ import com.projeto.StudyTracker.dto.SessaoEstudoResponseDto;
 import com.projeto.StudyTracker.entity.Materia;
 import com.projeto.StudyTracker.entity.SessaoEstudo;
 import com.projeto.StudyTracker.exception.RecursoNaoEncontradoException;
+import com.projeto.StudyTracker.exception.SessaoJaFinalizadaException;
 import com.projeto.StudyTracker.repository.MateriaRepository;
 import com.projeto.StudyTracker.repository.SessaoEstudoRepository;
 import org.springframework.stereotype.Service;
@@ -104,6 +105,9 @@ public class SessaoEstudoService {
 
     public SessaoEstudoResponseDto patchFinalizar(Long id) {
         return sessaoEstudoRepository.findById(id).map(s -> {
+                    if (s.getAnotacao() != null) {
+                        throw new SessaoJaFinalizadaException("A sessão ja foi finalizada com ID: " + id);
+                    }
                     s.finalizar();
                     sessaoEstudoRepository.save(s);
                     return converterParaDto(s);
