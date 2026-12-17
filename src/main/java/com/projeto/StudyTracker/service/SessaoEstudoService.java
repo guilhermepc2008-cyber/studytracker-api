@@ -6,10 +6,13 @@ import com.projeto.StudyTracker.dto.SessaoEstudoResponseDto;
 import com.projeto.StudyTracker.entity.Materia;
 import com.projeto.StudyTracker.entity.SessaoEstudo;
 import com.projeto.StudyTracker.exception.RecursoNaoEncontradoException;
+import com.projeto.StudyTracker.exception.SessaoJaAbertaException;
 import com.projeto.StudyTracker.exception.SessaoJaFinalizadaException;
 import com.projeto.StudyTracker.repository.MateriaRepository;
 import com.projeto.StudyTracker.repository.SessaoEstudoRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.hibernate.exception.ConstraintViolationException;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -49,8 +52,23 @@ public class SessaoEstudoService {
     }
 
     public SessaoEstudoResponseDto iniciar(SessaoEstudoRequestDto dto) {
+        if (verificaSessaoAberta()) {
+            throw new SessaoJaAbertaException("Já existe uma sessão de estudo aberta");
+        }
         SessaoEstudo sessao = converterParaEntidade(dto);
-        sessaoEstudoRepository.save(sessao);
+        try {
+            sessao = sessaoEstudoRepository.saveAndFlush(sessao);
+        } catch (DataIntegrityViolationException exception) {
+            Throwable causa = exception;
+            while (causa != null) {
+                if (causa instanceof ConstraintViolationException violacao
+                        && "uk_sessao_unica_aberta".equals(violacao.getConstraintName())) {
+                    throw new SessaoJaAbertaException("Já existe uma sessão de estudo aberta", exception);
+                }
+                causa = causa.getCause();
+            }
+            throw exception;
+        }
         return converterParaDto(sessao);
     }
 
@@ -105,7 +123,7 @@ public class SessaoEstudoService {
 
     public SessaoEstudoResponseDto patchFinalizar(Long id) {
         return sessaoEstudoRepository.findById(id).map(s -> {
-                    if (s.getAnotacao() != null) {
+                    if (s.getFim() != null) {
                         throw new SessaoJaFinalizadaException("A sessão ja foi finalizada com ID: " + id);
                     }
                     s.finalizar();

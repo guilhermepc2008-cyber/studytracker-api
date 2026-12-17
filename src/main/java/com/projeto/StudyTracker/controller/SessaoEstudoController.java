@@ -27,9 +27,6 @@ public class SessaoEstudoController {
 
     @PostMapping("/iniciar")
     public ResponseEntity<?> iniciar(@Valid @RequestBody SessaoEstudoRequestDto dto) {
-        if (sessaoEstudoService.verificaSessaoAberta()) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        }
         return ResponseEntity.status(HttpStatus.CREATED).body(sessaoEstudoService.iniciar(dto));
     }
 
