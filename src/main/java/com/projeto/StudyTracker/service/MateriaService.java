@@ -7,8 +7,13 @@ import com.projeto.StudyTracker.entity.Materia;
 import com.projeto.StudyTracker.entity.SessaoEstudo;
 import com.projeto.StudyTracker.exception.RecursoNaoEncontradoException;
 import com.projeto.StudyTracker.repository.MateriaRepository;
+import com.projeto.StudyTracker.repository.MetaRepository;
+import com.projeto.StudyTracker.repository.SessaoEstudoRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.beans.Transient;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -16,9 +21,21 @@ import java.util.stream.Collectors;
 public class MateriaService {
 
     private final MateriaRepository materiaRepository;
+    private final MetaRepository metaRepository;
+    private final SessaoEstudoRepository sessaoEstudoRepository;
+    private final MetaService metaService;
+    private final SessaoEstudoService sessaoEstudoService;
 
-    public MateriaService(MateriaRepository materiaRepository) {
+    public MateriaService(MateriaRepository materiaRepository,
+                          MetaRepository metaRepository,
+                          SessaoEstudoRepository sessaoEstudoRepository,
+                          MetaService metaService,
+                          SessaoEstudoService sessaoEstudoService) {
         this.materiaRepository = materiaRepository;
+        this.metaRepository = metaRepository;
+        this.sessaoEstudoRepository = sessaoEstudoRepository;
+        this.metaService = metaService;
+        this.sessaoEstudoService = sessaoEstudoService;
     }
 
     public List<MateriaResponseDto> listarTodas() {
@@ -65,10 +82,15 @@ public class MateriaService {
         return materia;
     }
 
-
+    @Transactional
     public void deletar(Long id) {
         if (!materiaRepository.existsById(id)) {
             throw new RecursoNaoEncontradoException("Matéria não encontrada com ID: " + id);
+        }
+        metaRepository.findByMateriaId(id).ifPresent(meta -> metaService.deletar(meta.getId()));
+        List<SessaoEstudo> sessao = sessaoEstudoRepository.buscarSessoesPorMateria(id);
+        for  (SessaoEstudo sessaoEstudo : sessao) {
+            sessaoEstudoService.deletar(sessaoEstudo.getId());
         }
         materiaRepository.deleteById(id);
     }
