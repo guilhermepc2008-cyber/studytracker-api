@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:16
+    container_name: studytracker-db # Mude para o nome do seu projeto
+    env_file:
+      - .env
+    ports:
+      - "5433:5432" # Para evitar conflitos com outros projetos locais, mude a primeira porta (ex: "5433:5432")
+    environment:
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: studytracker # Mude para o nome do seu banco de dados
+    volumes:
+      - template_db_data:/var/lib/postgresql/data # Mude o prefixo "template" para o nome do projeto
+    networks:
+      - template-network # Mude o prefixo da rede
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ] # Mude para o nome do banco
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    container_name: studytracker-api # Mude para o nome do seu projeto
+    env_file:
+      - .env
+    ports:
+      - "8081:8080" # Para evitar conflitos, mude a primeira porta (ex: "8081:8080")
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: ${DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      # Aqui você pode adicionar outras variáveis do Spring (ex: JWT_SECRET, etc)
+    networks:
+      - template-network # Deve ser igual à rede do db
+
+networks:
+  template-network: # Atualize com o mesmo nome usado nos serviços
+    driver: bridge
+
+volumes:
+  template_db_data: # Atualize com o mesmo nome usado no serviço db
