@@ -2,6 +2,7 @@ package com.projeto.StudyTracker.entity;
 
 import com.projeto.StudyTracker.dto.ProgressoMetaDto;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -24,6 +25,8 @@ public class SessaoEstudo {
     private LocalDateTime inicio;
     private LocalDateTime fim;
     private Integer quantidadeDeMinutos;
+
+    @Column(columnDefinition = "text")
     private String anotacao;
 
     public SessaoEstudo() {
