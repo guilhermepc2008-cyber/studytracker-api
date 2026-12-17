@@ -11,6 +11,8 @@ import com.projeto.StudyTracker.repository.MateriaRepository;
 import com.projeto.StudyTracker.repository.MetaRepository;
 import com.projeto.StudyTracker.repository.SessaoEstudoRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.hibernate.exception.ConstraintViolationException;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -21,6 +23,8 @@ import java.util.Optional;
 
 @Service
 public class MetaService {
+
+    private static final String RESTRICAO_META_POR_MATERIA = "uk75ynio6pu7a1ajy59rd03e505";
 
     private final MetaRepository metaRepository;
     private final MateriaRepository materiaRepository;
@@ -56,8 +60,7 @@ public class MetaService {
             throw new MetaJaExistenteException("Já existe uma meta para essa materia");
         }
         Meta meta = converterParaEntidade(dto);
-        metaRepository.save(meta);
-        return converterParaDto(meta);
+        return converterParaDto(salvarComValidacaoDeUnicidade(meta));
     }
 
     public void deletar(Long id) {
@@ -80,9 +83,24 @@ public class MetaService {
 
             m.setQtdminuto(dto.minutosPorSemana());
             m.setMateria(materia);
-            metaRepository.save(m);
-            return converterParaDto(m);
+            return converterParaDto(salvarComValidacaoDeUnicidade(m));
         }).orElseThrow(() -> new RecursoNaoEncontradoException("Meta não encontrada com ID: " + id));
+    }
+
+    private Meta salvarComValidacaoDeUnicidade(Meta meta) {
+        try {
+            return metaRepository.saveAndFlush(meta);
+        } catch (DataIntegrityViolationException exception) {
+            Throwable causa = exception;
+            while (causa != null) {
+                if (causa instanceof ConstraintViolationException violacao
+                        && RESTRICAO_META_POR_MATERIA.equals(violacao.getConstraintName())) {
+                    throw new MetaJaExistenteException("Já existe uma meta para essa matéria", exception);
+                }
+                causa = causa.getCause();
+            }
+            throw exception;
+        }
     }
 
     public boolean existePorId(Long id) {
