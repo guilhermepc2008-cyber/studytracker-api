@@ -52,10 +52,10 @@ public class MetaService {
     }
 
     public MetaResponseDto salvar(MetaRequestDto dto) {
-        Meta meta = converterParaEntidade(dto);
         if (existePorMateriaId(dto.materiaId())) {
-            throw new MetaJaExistenteException("A matéria com ID: " + dto.materiaId() + " já possui uma meta");
+            throw new MetaJaExistenteException("Já existe uma meta para essa materia");
         }
+        Meta meta = converterParaEntidade(dto);
         metaRepository.save(meta);
         return converterParaDto(meta);
     }
@@ -70,9 +70,15 @@ public class MetaService {
     public MetaResponseDto atualizar(MetaRequestDto dto, Long id) {
         Optional<Meta> metaExistente = metaRepository.findById(id);
         return metaExistente.map(m -> {
-            m.setQtdminuto(dto.minutosPorSemana());
             Materia materia = materiaRepository.findById(dto.materiaId())
                     .orElseThrow(() -> new RecursoNaoEncontradoException("Matéria não encontrada com ID: " + dto.materiaId()));
+
+            if (!m.getMateria().getId().equals(dto.materiaId())
+                    && existePorMateriaId(dto.materiaId())) {
+                throw new MetaJaExistenteException("Já existe uma meta para essa matéria");
+            }
+
+            m.setQtdminuto(dto.minutosPorSemana());
             m.setMateria(materia);
             metaRepository.save(m);
             return converterParaDto(m);
