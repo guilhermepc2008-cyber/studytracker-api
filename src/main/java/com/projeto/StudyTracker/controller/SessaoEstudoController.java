@@ -30,7 +30,7 @@ public class SessaoEstudoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(sessaoEstudoService.iniciar(dto));
     }
 
-    @GetMapping()
+    @GetMapping(params = {"!de", "!ate"})
     public ResponseEntity<List<SessaoEstudoResponseDto>> listarTodas() {
         return ResponseEntity.ok(sessaoEstudoService.listarTodas());
     }
@@ -60,10 +60,10 @@ public class SessaoEstudoController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping(params = {"de", "ate"})
-    public ResponseEntity<List<SessaoEstudoResponseDto>> filtrarSessaoEstudo(@RequestParam
+    @GetMapping
+    public ResponseEntity<List<SessaoEstudoResponseDto>> filtrarSessaoEstudo(@RequestParam(required = false)
                                                                                  @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime de,
-                                                                                 @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime ate,
+                                                                                 @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime ate,
                                                                                  @RequestParam(required = false) Long materiaId
                                                                                  ) {
 

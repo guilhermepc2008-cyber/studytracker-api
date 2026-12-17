@@ -6,6 +6,7 @@ import com.projeto.StudyTracker.dto.SessaoEstudoResponseDto;
 import com.projeto.StudyTracker.entity.Materia;
 import com.projeto.StudyTracker.entity.SessaoEstudo;
 import com.projeto.StudyTracker.exception.RecursoNaoEncontradoException;
+import com.projeto.StudyTracker.exception.IntervaloInvalidoException;
 import com.projeto.StudyTracker.exception.SessaoJaAbertaException;
 import com.projeto.StudyTracker.exception.SessaoJaFinalizadaException;
 import com.projeto.StudyTracker.repository.MateriaRepository;
@@ -81,6 +82,7 @@ public class SessaoEstudoService {
     }
 
     public List<SessaoEstudoResponseDto> verificaSessaoIntervalo(LocalDateTime inicio, LocalDateTime fim) {
+        validarIntervalo(inicio, fim);
         return sessaoEstudoRepository.buscarPorIntervalo(inicio, fim)
                 .stream()
                 .map(this::converterParaDto)
@@ -88,6 +90,7 @@ public class SessaoEstudoService {
     }
 
     public List<SessaoEstudoResponseDto> verificaSessaoIntervaloMateria(LocalDateTime inicio, LocalDateTime fim, Long materiaId) {
+        validarIntervalo(inicio, fim);
         if (!materiaRepository.existsById(materiaId)) {
             throw new RecursoNaoEncontradoException("Matéria não encontrada com ID: " + materiaId);
         }
@@ -95,6 +98,15 @@ public class SessaoEstudoService {
                 .stream()
                 .map(this::converterParaDto)
                 .collect(Collectors.toList());
+    }
+
+    private void validarIntervalo(LocalDateTime inicio, LocalDateTime fim) {
+        if (inicio == null || fim == null) {
+            throw new IntervaloInvalidoException("Informe as duas datas: de e ate");
+        }
+        if (inicio.isAfter(fim)) {
+            throw new IntervaloInvalidoException("A data de início não pode ser posterior à data de fim");
+        }
     }
 
     public SessaoEstudoResponseDto buscarSessaoAberta() {

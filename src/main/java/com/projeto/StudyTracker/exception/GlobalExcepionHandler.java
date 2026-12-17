@@ -13,6 +13,13 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExcepionHandler {
 
+    @ExceptionHandler(IntervaloInvalidoException.class)
+    public ResponseEntity<Map<String, String>> tratarIntervaloInvalido(
+            IntervaloInvalidoException exception) {
+        return ResponseEntity.badRequest()
+                .body(Map.of("erro", exception.getMessage()));
+    }
+
     @ExceptionHandler(SessaoJaAbertaException.class)
     public ResponseEntity<Map<String, String>> tratarSessaoJaAberta(
             SessaoJaAbertaException exception) {
