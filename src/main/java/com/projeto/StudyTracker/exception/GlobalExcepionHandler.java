@@ -13,6 +13,13 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExcepionHandler {
 
+    @ExceptionHandler(SessaoJaFinalizadaException.class)
+    public ResponseEntity<Map<String, String>> tratarSessaoJaFinalizada(
+            SessaoJaFinalizadaException exception) {
+        return ResponseEntity.status(409)
+                .body(Map.of("erro", exception.getMessage()));
+    }
+
     @ExceptionHandler(MetaJaExistenteException.class)
     public ResponseEntity<Map<String, String>> tratarMetaJaExistente(
             MetaJaExistenteException exception) {
