@@ -110,11 +110,12 @@ public class MetaService {
         LocalDateTime inicio = segunda.atStartOfDay();
         LocalDateTime fim = segunda.plusWeeks(1).atStartOfDay();
 
-        Long minutostotais = sessaoEstudoRepository.somarMinutos(id, inicio, fim);
+
 
         Meta meta = metaRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Meta não encontrada, ID: " + id));
 
+        Long minutostotais = sessaoEstudoRepository.somarMinutos(meta.getMateria().getId(), inicio, fim);
 
         Long metaMinutos = meta.getQtdminuto();
         Long faltamMinutos = Math.max(0, metaMinutos - minutostotais);
